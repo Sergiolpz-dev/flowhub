@@ -38,8 +38,9 @@ export const SidebarApp = () => {
                     <NavLink
                       to={item.url}
                       end={item.url === "/"}
-                      className="flex items-center gap-3"
-                      activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+                      className="flex items-center gap-3 transition-colors"
+                      activeClassName="bg-primary/20 text-primary font-semibold ring-2 ring-primary/40 rounded-md aria-[current=page]:hover:bg-primary/20 aria-[current=page]:hover:text-primary aria-[current=page]:hover:ring-primary/40"
+                      pendingClassName="opacity-80"
                     >
                       <item.icon className="h-4 w-4" />
                       {!isCollapsed && <span>{item.title}</span>}
