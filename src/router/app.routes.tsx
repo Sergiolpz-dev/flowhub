@@ -9,6 +9,8 @@ import { createBrowserRouter, Navigate } from "react-router-dom";
 import { SignupPage } from "@/auth/pages/SignupPage";
 import { HomePage } from "@/flowhub/pages/home/HomePage";
 import { SettingsPage } from "@/flowhub/pages/settings/SettingsPage";
+import { PrivateRoute } from "@/components/custom/PrivateRoute";
+import { PublicRoute } from "@/components/custom/PublicRoute";
 // import { SearchPage } from "@/heroes/pages/search/SearchPage";
 // const SearchPage = lazy(() => import('@/heroes/pages/search/SearchPage'))
 
@@ -16,7 +18,11 @@ export const AppRouter = createBrowserRouter([
 
     {
         path: "/",
-        element: <FlowhubLayout />,
+        element: (
+            <PrivateRoute>
+                <FlowhubLayout />
+            </PrivateRoute>
+        ),
         children: [
             {
                 index: true,
@@ -42,7 +48,11 @@ export const AppRouter = createBrowserRouter([
     },
     {
         path: "/login",
-        element: <AuthLayout />,
+        element: (
+            <PublicRoute>
+                <AuthLayout />
+            </PublicRoute>
+        ),
         children: [
             {
                 index: true,
@@ -52,7 +62,11 @@ export const AppRouter = createBrowserRouter([
     },
     {
         path: "/signup",
-        element: <AuthLayout />,
+        element: (
+            <PublicRoute>
+                <AuthLayout />
+            </PublicRoute>
+        ),
         children: [
             {
                 index: true,

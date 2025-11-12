@@ -6,7 +6,8 @@ import { supabase } from "@/supabase/SupabaseClient";
 //  Tipo del contexto (puedes ampliarlo según tus necesidades)
 type AuthContextType = {
     session: Session | null;
-    signUpNewUser: (email: string, password: string) => Promise<{ success: boolean; data?: any; error?: any }>;
+    loading: boolean;
+    signUpNewUser: (email: string, password: string, name: string) => Promise<{ success: boolean; data?: any; error?: any }>;
     lognInUser: (email: string, password: string) => Promise<{ success: boolean; data?: any; error?: any }>;
     logOut: () => void;
 };
@@ -19,15 +20,24 @@ type AuthProviderProps = {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 
+
+
+
 //  Componente provider
 export const AuthContextProvider = ({ children }: AuthProviderProps) => {
     const [session, setSession] = useState<Session | null>(null);
+    const [loading, setLoading] = useState(true);
 
     //Sign Up
-    const signUpNewUser = async (email: string, password: string) => {
+    const signUpNewUser = async (email: string, password: string, name: string) => {
         const { data, error } = await supabase.auth.signUp({
             email: email,
             password: password,
+            options: {
+                data: {
+                    display_name: name,
+                }
+            }
         })
 
         if (error) {
@@ -68,20 +78,24 @@ export const AuthContextProvider = ({ children }: AuthProviderProps) => {
 
 
     useEffect(() => {
+        // Obtener la sesión actual
         supabase.auth.getSession().then(({ data: { session } }) => {
             setSession(session);
+            setLoading(false);
         });
 
-        supabase.auth.onAuthStateChange((_event, session) => {
+        const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
             setSession(session);
+            setLoading(false);
         });
 
-    }, [])
+        return () => listener.subscription.unsubscribe();
+    }, []);
 
 
 
     return (
-        <AuthContext.Provider value={{ session, signUpNewUser, lognInUser, logOut }}>
+        <AuthContext.Provider value={{ session, loading, signUpNewUser, lognInUser, logOut }}>
             {children}
         </AuthContext.Provider>
     );

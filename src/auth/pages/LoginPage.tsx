@@ -3,49 +3,47 @@
 import type React from "react"
 
 import { useState } from "react"
-import { Link } from "react-router"
+import { Link, useNavigate } from "react-router"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { validateForm } from "../utils/Login"
+import { userAuth } from "@/context/AuthContext"
 
 export const LoginPage = () => {
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
     const [errors, setErrors] = useState<{ email?: string; password?: string }>({})
+    const [error, setError] = useState<string | null>(null)
     const [isLoading, setIsLoading] = useState(false)
 
-    const validateForm = () => {
-        const newErrors: typeof errors = {}
 
-        if (!email) {
-            newErrors.email = "El correo electrónico es obligatorio"
-        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            newErrors.email = "Por favor ingresa un correo electrónico válido"
-        }
-
-        if (!password) {
-            newErrors.password = "La contraseña es obligatoria"
-        } else if (password.length < 6) {
-            newErrors.password = "La contraseña debe tener al menos 6 caracteres"
-        }
-
-        setErrors(newErrors)
-        return Object.keys(newErrors).length === 0
-    }
+    const { session, lognInUser } = userAuth();
+    // console.log('1')
+    const navigate = useNavigate();
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
 
-        if (!validateForm()) return
+        if (!validateForm(email, password, setErrors)) return
 
         setIsLoading(true)
         try {
-            // Simulate API call
-            await new Promise((resolve) => setTimeout(resolve, 1500))
-            console.log("Login with:", { email, password })
+            const result = await lognInUser(email, password)
+
+            if (result.success) {
+                navigate("/")
+            }
+            if (!result.success) {
+                setError(result.error?.message || "Credenciales incorrectas. Inténtalo de nuevo.");
+            }
+
+
             // Reset form on success
             setEmail("")
             setPassword("")
+        } catch {
+            setError('Ocurrio un error')
         } finally {
             setIsLoading(false)
         }
@@ -100,6 +98,7 @@ export const LoginPage = () => {
                         {errors.password && <p className="text-xs text-red-500 mt-1">{errors.password}</p>}
                     </div>
 
+                    {error && <p className="text-xs text-red-500 mt-1">{error}</p>}
                     {/* Submit Button */}
                     <Button
                         type="submit"

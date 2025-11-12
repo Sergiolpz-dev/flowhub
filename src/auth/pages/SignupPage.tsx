@@ -32,7 +32,7 @@ export const SignupPage = () => {
 
     const { session, signUpNewUser } = userAuth();
     const navigate = useNavigate();
-    console.log(session)
+    // console.log(session)
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -41,15 +41,13 @@ export const SignupPage = () => {
 
         setIsLoading(true)
         try {
-            // Simulate API call
-            const result = await signUpNewUser(email, password)
+            const result = await signUpNewUser(email, password, fullName)
 
             if (result.success) {
                 navigate("/")
             }
 
 
-            console.log("Sign up with:", { fullName, email, password })
             // Reset form on success
             setFullName("")
             setEmail("")

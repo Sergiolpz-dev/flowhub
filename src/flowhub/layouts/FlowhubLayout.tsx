@@ -1,8 +1,12 @@
 import { Outlet } from "react-router-dom";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { SidebarApp } from "@/components/custom/SidebarApp";
+import { userAuth } from "@/context/AuthContext";
 
 export const FlowhubLayout = () => {
+
+    const { session } = userAuth();
+
     return (
         <SidebarProvider>
             <div className="min-h-screen flex w-full">
@@ -26,6 +30,7 @@ export const FlowhubLayout = () => {
 
                     {/* Main content */}
                     <main className="flex-1 p-6 overflow-auto">
+                        <h2>Bienvenido {session?.user?.user_metadata.display_name}!</h2>
                         <Outlet />
                     </main>
                 </div>
