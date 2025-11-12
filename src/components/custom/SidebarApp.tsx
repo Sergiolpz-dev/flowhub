@@ -22,14 +22,17 @@ const menuItems = [
 ];
 
 export const SidebarApp = () => {
-  const { state } = useSidebar();
+  const { state, toggleSidebar } = useSidebar();
   const isCollapsed = state === "collapsed";
+
+
 
   return (
     <Sidebar collapsible="icon">
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel>Menú Principal</SidebarGroupLabel>
+
           <SidebarGroupContent>
             <SidebarMenu>
               {menuItems.map((item) => (
@@ -41,6 +44,9 @@ export const SidebarApp = () => {
                       className="flex items-center gap-3 transition-colors"
                       activeClassName="bg-primary/20 text-primary font-semibold ring-2 ring-primary/40 rounded-md aria-[current=page]:hover:bg-primary/20 aria-[current=page]:hover:text-primary aria-[current=page]:hover:ring-primary/40"
                       pendingClassName="opacity-80"
+                      onClick={() => {
+                        if (window.innerWidth < 768) toggleSidebar(); // ejemplo, cerrar en pantallas < md
+                      }}
                     >
                       <item.icon className="h-4 w-4" />
                       {!isCollapsed && <span>{item.title}</span>}

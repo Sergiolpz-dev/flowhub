@@ -1,15 +1,21 @@
 "use client"
 
 import type React from "react"
-
 import { useState } from "react"
-import { Link } from "react-router"
+import { Link, useNavigate } from "react-router"
+
+import { userAuth } from "@/context/AuthContext"
+
+import { validateForm } from "../utils/Signup"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 
+
+
 export const SignupPage = () => {
+
     const [fullName, setFullName] = useState("")
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
@@ -20,54 +26,37 @@ export const SignupPage = () => {
         password?: string
         confirmPassword?: string
     }>({})
+    const [error, setError] = useState<string | null>(null)
     const [isLoading, setIsLoading] = useState(false)
 
-    const validateForm = () => {
-        const newErrors: typeof errors = {}
 
-        if (!fullName.trim()) {
-            newErrors.fullName = "El nombre completo es obligatorio"
-        } else if (fullName.trim().length < 2) {
-            newErrors.fullName = "El nombre debe tener al menos 2 caracteres"
-        }
-
-        if (!email) {
-            newErrors.email = "El correo electrónico es obligatorio"
-        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            newErrors.email = "Por favor ingresa un correo electrónico válido"
-        }
-
-        if (!password) {
-            newErrors.password = "La contraseña es obligatoria"
-        } else if (password.length < 8) {
-            newErrors.password = "La contraseña debe tener al menos 8 caracteres"
-        }
-
-        if (!confirmPassword) {
-            newErrors.confirmPassword = "Por favor confirma tu contraseña"
-        } else if (password !== confirmPassword) {
-            newErrors.confirmPassword = "Las contraseñas no coinciden"
-        }
-
-        setErrors(newErrors)
-        return Object.keys(newErrors).length === 0
-    }
+    const { session, signUpNewUser } = userAuth();
+    const navigate = useNavigate();
+    console.log(session)
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
 
-        if (!validateForm()) return
+        if (!validateForm(fullName, email, password, confirmPassword, setErrors)) return
 
         setIsLoading(true)
         try {
             // Simulate API call
-            await new Promise((resolve) => setTimeout(resolve, 1500))
+            const result = await signUpNewUser(email, password)
+
+            if (result.success) {
+                navigate("/")
+            }
+
+
             console.log("Sign up with:", { fullName, email, password })
             // Reset form on success
             setFullName("")
             setEmail("")
             setPassword("")
             setConfirmPassword("")
+        } catch {
+            setError('Ocurrio un error')
         } finally {
             setIsLoading(false)
         }
@@ -161,6 +150,8 @@ export const SignupPage = () => {
                         />
                         {errors.confirmPassword && <p className="text-xs text-red-500 mt-1">{errors.confirmPassword}</p>}
                     </div>
+
+                    {error && <p className="text-xs text-red-500 mt-1">{error}</p>}
 
                     {/* Submit Button */}
                     <Button
